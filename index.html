@@ -1,0 +1,1014 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes, maximum-scale=1.5">
+  <title>Fórmulas mágicas en Excel · Escuela Verde</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Fredoka', 'Segoe UI', Comic Sans MS, cursive, sans-serif;
+      min-height: 100vh;
+      background: #0a3d2e;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 1.5rem;
+      margin: 0;
+      position: relative;
+      overflow-x: auto;
+    }
+
+    .fondo-animado {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      background: radial-gradient(circle at 20% 30%, #2e7d32, #1b5e20, #0a3d2e, #064e2c);
+      background-size: 200% 200%;
+      animation: fondoMovimiento 18s ease infinite alternate;
+      overflow: hidden;
+    }
+
+    @keyframes fondoMovimiento {
+      0% { background-position: 0% 0%; }
+      100% { background-position: 100% 100%; }
+    }
+
+    .hojitas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .hojita {
+      position: absolute;
+      font-size: 2.2rem;
+      opacity: 0.2;
+      animation: flotar 8s infinite ease-in-out;
+      color: #b9f6ca;
+      user-select: none;
+    }
+
+    @keyframes flotar {
+      0% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-25px) rotate(6deg); }
+      100% { transform: translateY(0px) rotate(0deg); }
+    }
+
+    .container {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      max-width: 1000px;
+      background: rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-radius: 3.5rem;
+      padding: 2rem 2rem 2.2rem;
+      box-shadow: 0 30px 50px rgba(0, 0, 0, 0.5), inset 0 2px 8px rgba(255, 255, 255, 0.3);
+      border: 2px solid rgba(168, 230, 140, 0.5);
+      color: #f1f9e9;
+      transition: all 0.3s;
+    }
+
+    .logo-container {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 1.5rem;
+    }
+
+    .logo {
+      height: 65px;
+      filter: drop-shadow(0 8px 12px #1e4a2a);
+      transition: transform 0.3s;
+    }
+
+    .logo:hover {
+      transform: scale(1.05);
+    }
+
+    .pantalla {
+      display: none;
+    }
+
+    .pantalla.activa {
+      display: block;
+    }
+
+    .registro-card {
+      background: rgba(34, 94, 51, 0.7);
+      backdrop-filter: blur(12px);
+      border-radius: 2.5rem;
+      padding: 2.2rem;
+      border: 2px dashed #c8e6c9;
+      box-shadow: 0 20px 30px rgba(0,0,0,0.4);
+    }
+
+    .input-nombre {
+      background: #e8f5e8;
+      border: none;
+      border-radius: 3rem;
+      padding: 1rem 1.8rem;
+      font-size: 1.3rem;
+      font-weight: 600;
+      color: #1b5e20;
+      width: 100%;
+      margin: 1.2rem 0 1.8rem;
+      outline: 2px solid #81c784;
+      font-family: 'Fredoka', sans-serif;
+    }
+
+    .acordeon-grado {
+      margin: 1rem 0 2rem;
+    }
+
+    .boton-acordeon {
+      background: #f9a825;
+      border: none;
+      border-radius: 3rem;
+      padding: 1rem 2rem;
+      font-size: 1.3rem;
+      font-weight: 700;
+      color: #1e3b20;
+      cursor: pointer;
+      width: 100%;
+      text-align: left;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 8px 0 #c56a00;
+      transition: 0.1s linear;
+      font-family: 'Fredoka', sans-serif;
+    }
+
+    .boton-acordeon:active {
+      transform: translateY(4px);
+      box-shadow: 0 4px 0 #c56a00;
+    }
+
+    .opciones-grado {
+      background: #b9e4b0;
+      border-radius: 2rem;
+      margin-top: 0.5rem;
+      overflow: hidden;
+      display: none;
+      flex-direction: column;
+      padding: 0.4rem;
+    }
+
+    .opciones-grado.mostrar {
+      display: flex;
+    }
+
+    .opcion-grado {
+      background: #f1f8e9;
+      margin: 0.2rem 0;
+      padding: 0.8rem;
+      border-radius: 2rem;
+      font-weight: 600;
+      color: #1e4a1e;
+      cursor: pointer;
+      text-align: center;
+      transition: 0.2s;
+      border: 2px solid transparent;
+    }
+
+    .opcion-grado:hover {
+      background: #a5d6a7;
+      border-color: #2e7d32;
+      transform: scale(1.02);
+    }
+
+    .grado-seleccionado {
+      background: #2e7d32;
+      color: white;
+      font-weight: 700;
+      border: 2px solid #f9fbe7;
+    }
+
+    .btn-iniciar {
+      background: #00c853;
+      border: none;
+      border-radius: 3rem;
+      padding: 1.1rem;
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: white;
+      width: 100%;
+      cursor: pointer;
+      box-shadow: 0 10px 0 #1b5e20;
+      transition: 0.08s linear;
+      letter-spacing: 1px;
+      margin-top: 1rem;
+      font-family: 'Fredoka', sans-serif;
+    }
+
+    .btn-iniciar:active {
+      transform: translateY(5px);
+      box-shadow: 0 5px 0 #1b5e20;
+    }
+
+    .titulo-formula {
+      font-size: 2.3rem;
+      color: #f9ffb0;
+      text-shadow: 3px 3px 0 #1e5e2e;
+      margin-bottom: 1.2rem;
+    }
+
+    .lectura-detallada {
+      background: rgba(230, 250, 230, 0.2);
+      border-radius: 2rem;
+      padding: 1.7rem;
+      margin: 1.2rem 0;
+      font-size: 1.15rem;
+      line-height: 1.7;
+      backdrop-filter: blur(8px);
+      border-left: 10px solid #a5d6a7;
+    }
+
+    .simulador-excel {
+      background: #ffffff;
+      border-radius: 1.8rem;
+      padding: 1.5rem;
+      margin: 2rem 0 1.2rem;
+      color: #1a3b1a;
+      box-shadow: inset 0 0 0 3px #81c784, 0 18px 25px rgba(0,0,0,0.5);
+    }
+
+    .tabla-excel-container {
+      display: flex;
+      margin-bottom: 1.5rem;
+    }
+
+    .columna-filas {
+      display: flex;
+      flex-direction: column;
+      margin-right: 4px;
+      gap: 6px;
+    }
+
+    .celda-numero-fila {
+      background: #c8e6c9;
+      border: 2px solid #388e3c;
+      border-radius: 8px;
+      min-height: 55px;
+      width: 45px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 1.1rem;
+      color: #1e3b1e;
+      font-family: 'Fredoka', sans-serif;
+    }
+
+    .encabezado-letras {
+      display: flex;
+      margin-bottom: 6px;
+      margin-left: 49px;
+      gap: 6px;
+    }
+
+    .celda-letra-columna {
+      background: #a5d6a7;
+      border: 2px solid #388e3c;
+      border-radius: 8px;
+      min-height: 40px;
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 1.1rem;
+      color: #1e3b1e;
+      font-family: 'Fredoka', sans-serif;
+    }
+
+    .hoja-excel {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+      flex: 1;
+    }
+
+    .celda {
+      background: #e8f5e9;
+      border: 2px solid #388e3c;
+      border-radius: 10px;
+      min-height: 55px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 1.1rem;
+      color: #1e3b1e;
+      cursor: pointer;
+      transition: 0.15s;
+      word-break: break-word;
+      padding: 0.3rem;
+    }
+
+    .celda:hover {
+      background: #c8e6c9;
+    }
+
+    .celda.activa {
+      background: #fff9c4;
+      border: 3px solid #ff6f00;
+      box-shadow: 0 0 15px #ffb300;
+      font-weight: 800;
+    }
+
+    .celda.correcta {
+      background: #a5d6a7 !important;
+      border-color: #2e7d32 !important;
+      animation: pulse 0.5s;
+    }
+
+    @keyframes pulse {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+      100% { transform: scale(1); }
+    }
+
+    .input-celda {
+      width: 100%;
+      background: #fffde7;
+      border: 2px solid #66bb6a;
+      border-radius: 1.5rem;
+      padding: 0.9rem;
+      font-size: 1.1rem;
+      font-weight: bold;
+      text-align: center;
+      margin: 0.7rem 0;
+      font-family: 'Fredoka', sans-serif;
+    }
+
+    .boton-siguiente {
+      background: #00e676;
+      border: none;
+      border-radius: 3rem;
+      padding: 0.9rem 2rem;
+      font-weight: 700;
+      font-size: 1.3rem;
+      color: #1e3b1e;
+      box-shadow: 0 7px 0 #1b7a2d;
+      cursor: pointer;
+      transition: 0.1s;
+      margin-top: 0.5rem;
+      display: inline-block;
+      font-family: 'Fredoka', sans-serif;
+    }
+
+    .boton-siguiente:active {
+      transform: translateY(3px);
+      box-shadow: 0 4px 0 #1b7a2d;
+    }
+
+    .boton-siguiente:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      transform: none;
+      box-shadow: 0 5px 0 #666;
+    }
+
+    .mensaje-exito {
+      background: #c8e6c9;
+      color: #1b5e20;
+      padding: 0.8rem;
+      border-radius: 1rem;
+      margin: 0.5rem 0;
+      font-weight: 600;
+      text-align: center;
+      animation: fadeIn 0.3s;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(-10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .mensaje-final {
+      background: #f9fbe7;
+      color: #1f4f2b;
+      border-radius: 3rem;
+      padding: 2rem;
+      font-size: 1.8rem;
+      font-weight: 700;
+      text-align: center;
+      margin: 2rem 0;
+    }
+
+    .confeti {
+      font-size: 3rem;
+      text-align: center;
+    }
+
+    @media (max-width: 600px) {
+      .container {
+        padding: 1rem;
+      }
+    }
+  </style>
+</head>
+<body>
+<div class="fondo-animado"></div>
+<div class="hojitas" id="hojitasContainer"></div>
+
+<div class="container" id="appContainer">
+  <div class="logo-container">
+    <img src="https://res.cloudinary.com/dmis07evg/image/upload/q_auto/f_auto/v1776731623/logo-white_hmxpau.png" 
+         alt="Logo Escuela Verde" class="logo">
+  </div>
+
+  <div id="pantallaRegistro" class="pantalla activa">
+    <div class="registro-card">
+      <h2 style="font-size:2.2rem; color:#f1ffc2;">🌿 Tu aventura Excel</h2>
+      <input type="text" id="nombreEstudiante" class="input-nombre" placeholder="Escribe tu nombre" autocomplete="off">
+      <div class="acordeon-grado">
+        <button id="btnAcordeon" class="boton-acordeon">📚 Selecciona tu grado <span>▼</span></button>
+        <div id="opcionesGrado" class="opciones-grado">
+          <div class="opcion-grado" data-grado="3ro. Primaria">🌱 3ro. Primaria</div>
+          <div class="opcion-grado" data-grado="4to. Primaria">🍀 4to. Primaria</div>
+          <div class="opcion-grado" data-grado="5to. Primaria">🌳 5to. Primaria</div>
+          <div class="opcion-grado" data-grado="6to. Primaria">🌲 6to. Primaria</div>
+        </div>
+      </div>
+      <p style="margin:0.5rem 0;">Grado elegido: <span id="gradoElegidoTexto">Ninguno</span></p>
+      <button id="btnIniciarAventura" class="btn-iniciar">✨ ¡A fórmulas! ✨</button>
+    </div>
+  </div>
+
+  <div id="pantallaFormulas" class="pantalla">
+    <h2 class="titulo-formula" id="tituloFormula"></h2>
+    <div class="lectura-detallada" id="textoLectura"></div>
+    <div class="simulador-excel">
+      <div class="encabezado-letras" id="encabezadoLetras"></div>
+      <div class="tabla-excel-container">
+        <div class="columna-filas" id="columnaFilas"></div>
+        <div class="hoja-excel" id="hojaExcel"></div>
+      </div>
+      <div id="mensajeExito" style="display:none;"></div>
+      <div style="display:flex; gap:0.5rem; align-items:center; flex-wrap:wrap;">
+        <input type="text" id="inputCeldaActiva" class="input-celda" placeholder="Selecciona una celda y escribe aquí" autocomplete="off">
+        <button id="btnEnterFormula" class="boton-siguiente" style="background:#66bb6a;">✅ Enter</button>
+      </div>
+      <p style="margin-top:0.8rem; color:#2e4a2e; font-weight:600;"><span id="instruccionCelda"></span></p>
+    </div>
+    <div style="display: flex; justify-content: flex-end;">
+      <button id="btnSiguiente" class="boton-siguiente">🌟 Siguiente ➡️</button>
+    </div>
+    <div id="mensajeFinal" style="display:none;"></div>
+  </div>
+</div>
+
+<script>
+  (function() {
+    // Hojitas animadas
+    const hojitasContainer = document.getElementById('hojitasContainer');
+    const emojisHoja = ['🌿','🍃','🍀','🌱','🪴','🌾'];
+    for (let i = 0; i < 18; i++) {
+      let hoja = document.createElement('div');
+      hoja.className = 'hojita';
+      hoja.textContent = emojisHoja[Math.floor(Math.random() * emojisHoja.length)];
+      hoja.style.left = Math.random() * 90 + '%';
+      hoja.style.top = Math.random() * 90 + '%';
+      hoja.style.animationDelay = Math.random() * 7 + 's';
+      hoja.style.fontSize = (1.8 + Math.random() * 2.5) + 'rem';
+      hojitasContainer.appendChild(hoja);
+    }
+
+    const estado = {
+      nombre: '',
+      grado: '',
+      pasoActual: 0,
+      celdas: [],           // Lo que se muestra en pantalla (resultado)
+      formulasOriginales: [], // Guarda las fórmulas originales
+      celdaSeleccionada: null,
+      tareaCompletada: false,
+      formulasCompletadas: 0
+    };
+
+    const lecciones = [
+      {
+        titulo: "📖 Lección 1: ¿Cómo crear una fórmula?",
+        lectura: `✨ ¡Hola! En Excel las fórmulas empiezan con el signo <strong>=</strong>. <br><br>
+        <strong>Paso 1:</strong> Haz clic en la celda donde quieres el resultado.<br>
+        <strong>Paso 2:</strong> Escribe <strong>=</strong>.<br>
+        <strong>Paso 3:</strong> Indica la operación, por ejemplo <strong>=5+3</strong>.<br>
+        <strong>Paso 4:</strong> Presiona <strong>Enter</strong> y ¡magia!✨<br><br>
+        👇 <strong>Practica:</strong> En la celda <strong>B2</strong> escribe <strong>=5+3</strong> y presiona Enter.`,
+        celdaObjetivo: {fila:1, col:1},  // B2
+        formulaEsperada: '=5+3',
+        resultadoEsperado: '8',
+        instruccion: '🧮 Escribe =5+3 en la celda B2 y presiona Enter',
+        valoresIniciales: () => {
+          let c = crearCeldasVacias();
+          c[0][0] = '10';  // A1
+          c[0][1] = '8';   // B1
+          return c;
+        }
+      },
+      {
+        titulo: "➕ Lección 2: Fórmula SUMA",
+        lectura: `La función <strong>=SUMA()</strong> suma varios números. <br><br>
+        <strong>Ejemplo:</strong> <strong>=SUMA(A1:B1)</strong> suma todas las celdas desde A1 hasta B1.<br>
+        En este caso: 10 + 8 = <strong>18</strong><br><br>
+        📍 <strong>Tu turno:</strong> En la celda <strong>C1</strong> escribe <strong>=SUMA(A1:B1)</strong>`,
+        celdaObjetivo: {fila:0, col:2},  // C1
+        formulaEsperada: '=SUMA(A1:B1)',
+        resultadoEsperado: '18',
+        instruccion: '➕ En C1 escribe =SUMA(A1:B1) y presiona Enter',
+        valoresIniciales: () => {
+          let c = crearCeldasVacias();
+          c[0][0] = '10';
+          c[0][1] = '8';
+          return c;
+        }
+      },
+      {
+        titulo: "📊 Lección 3: PROMEDIO",
+        lectura: `<strong>=PROMEDIO()</strong> calcula el promedio de los números. <br><br>
+        <strong>Ejemplo:</strong> <strong>=PROMEDIO(A1:B1)</strong> calcula (10 + 8) ÷ 2 = <strong>9</strong><br><br>
+        ✏️ <strong>Practica:</strong> En <strong>C2</strong> escribe <strong>=PROMEDIO(A1:B1)</strong>`,
+        celdaObjetivo: {fila:1, col:2},  // C2
+        formulaEsperada: '=PROMEDIO(A1:B1)',
+        resultadoEsperado: '9',
+        instruccion: '📈 En C2 escribe =PROMEDIO(A1:B1) y presiona Enter',
+        valoresIniciales: () => {
+          let c = crearCeldasVacias();
+          c[0][0] = '10';
+          c[0][1] = '8';
+          return c;
+        }
+      },
+      {
+        titulo: "✖️ Lección 4: Multiplicar dos celdas",
+        lectura: `Para multiplicar usa el asterisco <strong>*</strong>. <br><br>
+        <strong>Ejemplo:</strong> <strong>=A1*B1</strong> multiplica 10 × 8 = <strong>80</strong><br><br>
+        🔢 <strong>Tu turno:</strong> En <strong>D1</strong> escribe <strong>=A1*B1</strong>`,
+        celdaObjetivo: {fila:0, col:3},  // D1
+        formulaEsperada: '=A1*B1',
+        resultadoEsperado: '80',
+        instruccion: '✖️ En D1 escribe =A1*B1 y presiona Enter',
+        valoresIniciales: () => {
+          let c = crearCeldasVacias();
+          c[0][0] = '10';
+          c[0][1] = '8';
+          return c;
+        }
+      },
+      {
+        titulo: "➕ Lección 5: Sumar dos celdas (directo)",
+        lectura: `También puedes sumar directamente con <strong>+</strong>. <br><br>
+        <strong>Ejemplo:</strong> <strong>=A1+B1</strong> suma 10 + 8 = <strong>18</strong><br><br>
+        📝 <strong>Practica:</strong> En <strong>D2</strong> escribe <strong>=A1+B1</strong>`,
+        celdaObjetivo: {fila:1, col:3},  // D2
+        formulaEsperada: '=A1+B1',
+        resultadoEsperado: '18',
+        instruccion: '➕ En D2 escribe =A1+B1 y presiona Enter',
+        valoresIniciales: () => {
+          let c = crearCeldasVacias();
+          c[0][0] = '10';
+          c[0][1] = '8';
+          return c;
+        }
+      },
+      {
+        titulo: "➗ Lección 6: Dividir dos celdas",
+        lectura: `Para dividir usa la diagonal <strong>/</strong>. <br><br>
+        <strong>Ejemplo:</strong> <strong>=A1/B1</strong> divide 10 ÷ 8 = <strong>1.25</strong><br><br>
+        🎯 <strong>Tu turno:</strong> En <strong>E1</strong> escribe <strong>=A1/B1</strong>`,
+        celdaObjetivo: {fila:0, col:4},  // E1
+        formulaEsperada: '=A1/B1',
+        resultadoEsperado: '1.25',
+        instruccion: '➗ En E1 escribe =A1/B1 y presiona Enter',
+        valoresIniciales: () => {
+          let c = crearCeldasVacias();
+          c[0][0] = '10';
+          c[0][1] = '8';
+          return c;
+        }
+      },
+      {
+        titulo: "➖ Lección 7: Restar dos celdas",
+        lectura: `Para restar usa el guión <strong>-</strong>. <br><br>
+        <strong>Ejemplo:</strong> <strong>=A1-B1</strong> resta 10 - 8 = <strong>2</strong><br><br>
+        🏆 <strong>Último reto:</strong> En <strong>E2</strong> escribe <strong>=A1-B1</strong>`,
+        celdaObjetivo: {fila:1, col:4},  // E2
+        formulaEsperada: '=A1-B1',
+        resultadoEsperado: '2',
+        instruccion: '➖ En E2 escribe =A1-B1 y presiona Enter',
+        valoresIniciales: () => {
+          let c = crearCeldasVacias();
+          c[0][0] = '10';
+          c[0][1] = '8';
+          return c;
+        }
+      }
+    ];
+
+    function crearCeldasVacias() {
+      return Array(4).fill().map(() => Array(5).fill(''));
+    }
+
+    function crearFormulasVacias() {
+      return Array(4).fill().map(() => Array(5).fill(''));
+    }
+
+    const pantallaRegistro = document.getElementById('pantallaRegistro');
+    const pantallaFormulas = document.getElementById('pantallaFormulas');
+    const nombreInput = document.getElementById('nombreEstudiante');
+    const btnAcordeon = document.getElementById('btnAcordeon');
+    const opcionesGrado = document.getElementById('opcionesGrado');
+    const gradoElegidoTexto = document.getElementById('gradoElegidoTexto');
+    const btnIniciar = document.getElementById('btnIniciarAventura');
+    const tituloFormula = document.getElementById('tituloFormula');
+    const textoLectura = document.getElementById('textoLectura');
+    const hojaExcel = document.getElementById('hojaExcel');
+    const encabezadoLetras = document.getElementById('encabezadoLetras');
+    const columnaFilas = document.getElementById('columnaFilas');
+    const inputCelda = document.getElementById('inputCeldaActiva');
+    const btnEnter = document.getElementById('btnEnterFormula');
+    const instruccionCelda = document.getElementById('instruccionCelda');
+    const btnSiguiente = document.getElementById('btnSiguiente');
+    const mensajeFinalDiv = document.getElementById('mensajeFinal');
+    const mensajeExito = document.getElementById('mensajeExito');
+
+    btnAcordeon.addEventListener('click', () => {
+      opcionesGrado.classList.toggle('mostrar');
+    });
+
+    document.querySelectorAll('.opcion-grado').forEach(op => {
+      op.addEventListener('click', function(e) {
+        document.querySelectorAll('.opcion-grado').forEach(o => o.classList.remove('grado-seleccionado'));
+        this.classList.add('grado-seleccionado');
+        estado.grado = this.dataset.grado;
+        gradoElegidoTexto.textContent = estado.grado;
+        opcionesGrado.classList.remove('mostrar');
+      });
+    });
+
+    btnIniciar.addEventListener('click', () => {
+      const nombre = nombreInput.value.trim();
+      if (!nombre) {
+        alert('🌱 ¡Escribe tu nombre para continuar!');
+        return;
+      }
+      if (!estado.grado) {
+        alert('📚 Selecciona tu grado con el acordeón.');
+        return;
+      }
+      estado.nombre = nombre;
+      estado.pasoActual = 0;
+      estado.formulasCompletadas = 0;
+      pantallaRegistro.classList.remove('activa');
+      pantallaFormulas.classList.add('activa');
+      cargarLeccion(0);
+    });
+
+    function cargarLeccion(indice) {
+      if (indice >= lecciones.length) {
+        mostrarFinal();
+        return;
+      }
+      const lec = lecciones[indice];
+      tituloFormula.textContent = lec.titulo;
+      textoLectura.innerHTML = lec.lectura;
+      
+      // Inicializar celdas y fórmulas
+      estado.celdas = lec.valoresIniciales();
+      estado.formulasOriginales = crearFormulasVacias();
+      
+      // Copiar valores iniciales a fórmulas para celdas con datos
+      for (let f = 0; f < 4; f++) {
+        for (let c = 0; c < 5; c++) {
+          if (estado.celdas[f][c] !== '') {
+            estado.formulasOriginales[f][c] = estado.celdas[f][c];
+          }
+        }
+      }
+      
+      estado.celdaSeleccionada = null;
+      estado.tareaCompletada = false;
+      renderizarExcel();
+      inputCelda.value = '';
+      inputCelda.style.display = 'inline-block';
+      btnEnter.style.display = 'inline-block';
+      instruccionCelda.textContent = lec.instruccion;
+      btnSiguiente.style.display = 'inline-block';
+      btnSiguiente.disabled = true;
+      mensajeFinalDiv.style.display = 'none';
+      mensajeExito.style.display = 'none';
+    }
+
+    function renderizarExcel() {
+      const letras = ['A','B','C','D','E'];
+      encabezadoLetras.innerHTML = '';
+      letras.forEach(letra => {
+        const divLetra = document.createElement('div');
+        divLetra.className = 'celda-letra-columna';
+        divLetra.textContent = letra;
+        encabezadoLetras.appendChild(divLetra);
+      });
+
+      columnaFilas.innerHTML = '';
+      for (let f = 0; f < 4; f++) {
+        const divNum = document.createElement('div');
+        divNum.className = 'celda-numero-fila';
+        divNum.textContent = f + 1;
+        columnaFilas.appendChild(divNum);
+      }
+
+      hojaExcel.innerHTML = '';
+      for (let f = 0; f < 4; f++) {
+        for (let c = 0; c < 5; c++) {
+          const celdaDiv = document.createElement('div');
+          celdaDiv.className = 'celda';
+          if (estado.celdaSeleccionada && estado.celdaSeleccionada.fila === f && estado.celdaSeleccionada.col === c) {
+            celdaDiv.classList.add('activa');
+          }
+          // Mostrar el valor de la celda (resultado si ya se evaluó)
+          celdaDiv.textContent = estado.celdas[f][c];
+          celdaDiv.dataset.fila = f;
+          celdaDiv.dataset.col = c;
+          celdaDiv.addEventListener('click', () => seleccionarCelda(f, c));
+          hojaExcel.appendChild(celdaDiv);
+        }
+      }
+    }
+
+    function seleccionarCelda(fila, col) {
+      estado.celdaSeleccionada = { fila, col };
+      renderizarExcel();
+      // Mostrar la fórmula original si existe, o el valor actual
+      inputCelda.value = estado.formulasOriginales[fila][col] || estado.celdas[fila][col];
+      inputCelda.focus();
+    }
+
+    function normalizarTexto(texto) {
+      return texto.trim().replace(/\s+/g, '').toUpperCase();
+    }
+
+    function obtenerValorCelda(ref) {
+      const colIdx = ref.charCodeAt(0) - 65;
+      const filIdx = parseInt(ref[1]) - 1;
+      if (filIdx >= 0 && filIdx < 4 && colIdx >= 0 && colIdx < 5) {
+        let val = estado.celdas[filIdx][colIdx];
+        if (val === '' || isNaN(parseFloat(val))) return 0;
+        return parseFloat(val);
+      }
+      return 0;
+    }
+
+    function obtenerValoresRango(inicio, fin) {
+      let colIni = inicio.charCodeAt(0) - 65;
+      let filaIni = parseInt(inicio[1]) - 1;
+      let colFin = fin.charCodeAt(0) - 65;
+      let filaFin = parseInt(fin[1]) - 1;
+      let valores = [];
+      
+      for (let f = Math.min(filaIni, filaFin); f <= Math.max(filaIni, filaFin); f++) {
+        for (let c = Math.min(colIni, colFin); c <= Math.max(colIni, colFin); c++) {
+          if (f >= 0 && f < 4 && c >= 0 && c < 5) {
+            let v = parseFloat(estado.celdas[f][c]);
+            if (!isNaN(v)) valores.push(v);
+          }
+        }
+      }
+      return valores;
+    }
+
+    function evaluarFormula(texto) {
+      try {
+        let exp = texto.trim();
+        if (!exp.startsWith('=')) return { error: true, message: 'Debe empezar con =' };
+        
+        let formula = exp.substring(1).toUpperCase();
+        
+        // Verificar si es función SUMA
+        const matchSuma = formula.match(/^SUMA\(([A-E][1-4]):([A-E][1-4])\)$/);
+        if (matchSuma) {
+          let valores = obtenerValoresRango(matchSuma[1], matchSuma[2]);
+          let resultado = valores.reduce((a,b) => a+b, 0);
+          return { error: false, resultado: resultado };
+        }
+        
+        // Verificar si es función PROMEDIO
+        const matchPromedio = formula.match(/^PROMEDIO\(([A-E][1-4]):([A-E][1-4])\)$/);
+        if (matchPromedio) {
+          let valores = obtenerValoresRango(matchPromedio[1], matchPromedio[2]);
+          if (valores.length === 0) return { error: true, message: 'No hay números en el rango' };
+          let resultado = valores.reduce((a,b) => a+b, 0) / valores.length;
+          return { error: false, resultado: resultado };
+        }
+        
+        // Para fórmulas aritméticas, reemplazar referencias de celdas
+        let expresionEvaluable = formula.replace(/([A-E])([1-4])/g, (match, colLetra, filaNum) => {
+          return obtenerValorCelda(colLetra + filaNum).toString();
+        });
+        
+        // Evaluar expresión aritmética
+        let resultado = Function('"use strict"; return (' + expresionEvaluable + ')')();
+        if (isNaN(resultado) || resultado === undefined || resultado === null) {
+          return { error: true, message: 'Expresión no válida' };
+        }
+        
+        // Redondear a 2 decimales
+        resultado = Math.round(resultado * 100) / 100;
+        return { error: false, resultado: resultado };
+        
+      } catch (e) {
+        return { error: true, message: 'Error en la fórmula: ' + e.message };
+      }
+    }
+
+    function verificarTarea() {
+      const lec = lecciones[estado.pasoActual];
+      if (!lec || estado.tareaCompletada) return;
+      
+      const obj = lec.celdaObjetivo;
+      const formulaGuardada = estado.formulasOriginales[obj.fila][obj.col];
+      
+      if (!formulaGuardada || formulaGuardada.trim() === '') return;
+      
+      // Normalizar textos para comparación
+      const formulaNormalizada = normalizarTexto(formulaGuardada);
+      const formulaEsperadaNormalizada = normalizarTexto(lec.formulaEsperada);
+      
+      // Verificar si la fórmula escrita coincide con la esperada
+      if (formulaNormalizada === formulaEsperadaNormalizada) {
+        // Evaluar la fórmula
+        let evaluacion = evaluarFormula(formulaGuardada);
+        
+        if (!evaluacion.error) {
+          const resultadoStr = evaluacion.resultado.toString();
+          const esperadoStr = lec.resultadoEsperado;
+          
+          // Comparar resultados
+          if (resultadoStr === esperadoStr || Math.abs(parseFloat(resultadoStr) - parseFloat(esperadoStr)) < 0.001) {
+            // ¡CORRECTO! Guardar el resultado en la celda visible
+            estado.celdas[obj.fila][obj.col] = resultadoStr;
+            estado.tareaCompletada = true;
+            estado.formulasCompletadas++;
+            
+            // Mostrar mensaje de éxito
+            mensajeExito.style.display = 'block';
+            mensajeExito.innerHTML = '✅ ¡CORRECTO! ' + formulaGuardada + ' = ' + resultadoStr;
+            mensajeExito.className = 'mensaje-exito';
+            mensajeExito.style.background = '#c8e6c9';
+            mensajeExito.style.color = '#1b5e20';
+            
+            renderizarExcel();
+            btnSiguiente.disabled = false;
+            instruccionCelda.textContent = '🎉 ¡Muy bien! Presiona Siguiente para continuar.';
+            
+            // Resaltar celda
+            setTimeout(() => {
+              const celdas = document.querySelectorAll('.celda');
+              celdas.forEach(cel => {
+                if (parseInt(cel.dataset.fila) === obj.fila && parseInt(cel.dataset.col) === obj.col) {
+                  cel.classList.add('correcta');
+                  setTimeout(() => cel.classList.remove('correcta'), 1500);
+                }
+              });
+            }, 100);
+          } else {
+            mensajeExito.style.display = 'block';
+            mensajeExito.innerHTML = '❌ El resultado es ' + resultadoStr + ' pero se esperaba ' + esperadoStr + '. Revisa los valores de las celdas.';
+            mensajeExito.className = 'mensaje-exito';
+            mensajeExito.style.background = '#ffcdd2';
+            mensajeExito.style.color = '#b71c1c';
+          }
+        } else {
+          mensajeExito.style.display = 'block';
+          mensajeExito.innerHTML = '❌ ' + evaluacion.message;
+          mensajeExito.className = 'mensaje-exito';
+          mensajeExito.style.background = '#ffcdd2';
+          mensajeExito.style.color = '#b71c1c';
+        }
+      }
+    }
+
+    btnEnter.addEventListener('click', () => {
+      if (!estado.celdaSeleccionada) {
+        alert('🌿 Selecciona una celda primero haciendo clic en ella.');
+        return;
+      }
+      
+      const {fila, col} = estado.celdaSeleccionada;
+      const valor = inputCelda.value.trim();
+      
+      // Guardar la fórmula original
+      estado.formulasOriginales[fila][col] = valor;
+      
+      if (valor === '') {
+        estado.celdas[fila][col] = '';
+        estado.formulasOriginales[fila][col] = '';
+        renderizarExcel();
+        mensajeExito.style.display = 'none';
+        return;
+      }
+      
+      // Si empieza con =, evaluar y mostrar resultado
+      if (valor.startsWith('=')) {
+        let evaluacion = evaluarFormula(valor);
+        if (!evaluacion.error) {
+          estado.celdas[fila][col] = evaluacion.resultado.toString();
+        } else {
+          estado.celdas[fila][col] = 'ERROR';
+        }
+      } else {
+        // Si no es fórmula, guardar el valor directamente
+        estado.celdas[fila][col] = valor;
+      }
+      
+      renderizarExcel();
+      
+      // Verificar si completa la tarea
+      verificarTarea();
+    });
+
+    // Permitir presionar Enter en el input
+    inputCelda.addEventListener('keypress', (e) => {
+      if (e.key === 'Enter') {
+        btnEnter.click();
+      }
+    });
+
+    btnSiguiente.addEventListener('click', () => {
+      if (!estado.tareaCompletada) return;
+      estado.pasoActual++;
+      if (estado.pasoActual < lecciones.length) {
+        cargarLeccion(estado.pasoActual);
+      } else {
+        mostrarFinal();
+      }
+    });
+
+    function mostrarFinal() {
+      tituloFormula.textContent = '🎉 ¡FELICIDADES! 🎉';
+      textoLectura.innerHTML = '';
+      encabezadoLetras.innerHTML = '';
+      columnaFilas.innerHTML = '';
+      hojaExcel.innerHTML = '';
+      inputCelda.style.display = 'none';
+      btnEnter.style.display = 'none';
+      btnSiguiente.style.display = 'none';
+      instruccionCelda.textContent = '';
+      mensajeExito.style.display = 'none';
+      mensajeFinalDiv.style.display = 'block';
+      mensajeFinalDiv.innerHTML = `
+        <div class="confeti">🎊🌿🎉🍀✨🌟</div>
+        <div class="mensaje-final">
+          ¡Felicidades, ${estado.nombre} de ${estado.grado}!<br>
+          Has completado todas las fórmulas correctamente. 💚<br>
+          <span style="font-size:1.2rem;">¡Eres un experto en Excel!</span>
+        </div>
+        <div class="confeti">🌟📊🍃🧮🌱🎈</div>
+      `;
+      lanzarConfetiExtra();
+    }
+
+    function lanzarConfetiExtra() {
+      const emojis = ['🎈','🎊','🍀','✨','🌟','🎉','💚','🌿','⭐','🏆'];
+      for (let i = 0; i < 20; i++) {
+        setTimeout(() => {
+          let conf = document.createElement('span');
+          conf.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+          conf.style.position = 'fixed';
+          conf.style.left = Math.random() * 90 + '%';
+          conf.style.top = '-30px';
+          conf.style.fontSize = (2 + Math.random() * 3) + 'rem';
+          conf.style.zIndex = '999';
+          conf.style.animation = 'flotar ' + (2 + Math.random() * 3) + 's ease-out forwards';
+          document.body.appendChild(conf);
+          setTimeout(() => conf.remove(), 3000);
+        }, i * 150);
+      }
+    }
+
+    window.addEventListener('load', () => {
+      estado.celdas = crearCeldasVacias();
+      estado.formulasOriginales = crearFormulasVacias();
+    });
+
+  })();
+</script>
+</body>
+</html>
